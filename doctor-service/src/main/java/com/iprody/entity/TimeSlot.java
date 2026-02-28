@@ -15,6 +15,7 @@ import lombok.Setter;
 import lombok.ToString;
 
 import java.time.ZonedDateTime;
+import java.util.UUID;
 
 @Entity
 @Table(name = "time_slots")
@@ -38,4 +39,6 @@ public class TimeSlot {
     @JoinColumn(name = "doctor_id")
     @ToString.Exclude
     private Doctor doctor;
+
+    private UUID appointmentId;
 }

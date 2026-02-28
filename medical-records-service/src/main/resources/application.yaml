@@ -1,0 +1,48 @@
+server:
+  port: 8082
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    ip-address: localhost
+
+spring:
+  application:
+    name: medical-record-service
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/
+      database: medical-records-service-db
+  kafka:
+    bootstrap-servers: localhost:9093
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    listener:
+      ack-mode: manual
+      observation-enabled: true
+    template:
+      observation-enabled: true
+    consumer:
+      group-id: medical-records-service-consumers
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      auto-offset-reset: latest
+      enable-auto-commit: false
+      properties:
+        spring.json.use.type.headers: false
+        spring.json.trusted.packages: "*"
+
+kafka:
+  service:
+    appointment:
+      appointment-creation-status-topic: appointment.creation.status
+    insurance:
+      confirmation-events-topic: insurance.confirmation.events
+    doctor:
+      timeslot-events-topic: doctor.timeslot.events

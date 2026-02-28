@@ -1,0 +1,30 @@
+server:
+  port: 8084
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    ip-address: localhost
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Маршрут для сервиса записи на приём
+            - id: appointment-service-route
+              uri: lb://appointment-service  # Адрес сервиса, куда будет перенаправляться запрос
+              predicates:
+                - Path=/api/v1/appointment/**  # Условие маршрутизации: все запросы с этим путём
+
+            # Маршрут для сервиса деталей записи
+            - id: appointment-details-route
+              uri: http://localhost:8084  # Адрес другого сервиса
+              predicates:
+                - Path=/api/v1/appointment-details/**  # Все запросы по этим путям будут перенаправляться

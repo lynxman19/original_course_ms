@@ -1,7 +1,17 @@
 server:
   port: 8080
 
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    ip-address: localhost
+
 spring:
+  application:
+    name: appointment-service
   datasource:
     url: jdbc:h2:mem:appointmentsdb
     driverClassName: org.h2.Driver
@@ -16,7 +26,89 @@ spring:
     console:
       enabled: true
       path: /h2-console
+  kafka:
+    bootstrap-servers: localhost:9093
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    listener:
+      ack-mode: manual
+      observation-enabled: true
+    template:
+      observation-enabled: true
+    consumer:
+      group-id: appointment-consumers
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: latest
+      enable-auto-commit: false
+      properties:
+        spring.json.use.type.headers: false
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: "com.iprody.dto.message.AppointmentCreationStatusMessage"
 
 logging:
   level:
     web: DEBUG
+
+resilience4j:
+  retry:
+    instances:
+      doctorServiceRetry:
+        maxAttempts: 3                 # Максимальное число попыток выполнения метода (включая первую)
+        waitDuration: 500ms            # Время ожидания между попытками
+        retryExceptions:
+          - feign.FeignException       # Исключения, при которых происходит повторная попытка
+        ignoreExceptions:
+          - java.lang.RuntimeException # Исключения, игнорируемые для повторных попыток
+
+  circuitbreaker:
+    instances:
+      doctorServiceCircuitBreaker:
+        registerHealthIndicator: true     # Включить мониторинг состояния цепи
+        slidingWindowSize: 50             # Размер окна для оценки ошибок (сколько вызовов учитывается)
+        failureRateThreshold: 50          # Процент ошибок, при котором цепь откроется
+        waitDurationInOpenState: 30s      # Время, в течение которого цепь останется открытой
+        permittedNumberOfCallsInHalfOpenState: 10 # Количество вызовов в полузакрытом состоянии для проверки
+        minimumNumberOfCalls: 20          # Минимальное число вызовов для оценки состояния цепи
+        recordExceptions:
+          - feign.FeignException          # Исключения, которые считаются ошибками
+        ignoreExceptions:
+          - java.lang.RuntimeException    # Исключения, которые игнорируются при оценке ошибок
+
+  ratelimiter:
+    instances:
+      doctorClientRateLimiter:
+        limitForPeriod: 10      # Максимальное количество вызовов за один период (например, за 1 секунду)
+        limitRefreshPeriod: 1s  # Период, за который сбрасывается счетчик лимитов (например, 1 секунда)
+        timeoutDuration: 0s     # Время ожидания, если лимит достигнут; 0 означает сразу отказ, без ожидания
+
+  bulkhead:
+    instances:
+      doctorClientBulkhead:
+        maxConcurrentCalls: 5  # Максимальное число параллельных вызовов, разрешенных одновременно
+        maxWaitDuration: 0s    # Время ожидания, если все слоты заняты; 0 — отказ сразу, без ожидания
+
+integration:
+  doctor-service:
+    base-url: http://localhost:8081/api/v1/doctors
+
+rabbitmq:
+  service:
+    doctor:
+      exchange-request-name: reserve-time-request-exchange
+      queue-request-name: reserve-time-request-queue
+      queue-response-name: reserve-time-response-queue
+
+kafka:
+  service:
+    appointment:
+      appointment-creation-status-topic: appointment.creation.status
+    doctor:
+      timeslot-reserve-request-topic: doctor.timeslot.reserve.request
+      timeslot-reserve-response-topic: doctor.timeslot.reserve.response
+      timeslot-release-request-topic: doctor.timeslot.release.request
+    insurance:
+      confirmation-create-request: insurance.confirmation.create.request
+      confirmation-create-response: insurance.confirmation.create.response
+      confirmation-delete-request: insurance.confirmation.delete.request
