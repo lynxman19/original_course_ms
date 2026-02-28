@@ -16,3 +16,31 @@ spring:
   h2:
     console:
       enabled: true
+  kafka:
+    bootstrap-servers: localhost:9093
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    listener:
+      ack-mode: manual
+      observation-enabled: true
+    template:
+      observation-enabled: true
+    consumer:
+      group-id: doctor-consumers
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: latest
+      enable-auto-commit: false
+      properties:
+        spring.json.use.type.headers: false
+        spring.json.trusted.packages: "*"
+        spring.json.value.default.type: "com.iprody.integration.appointment.dto.request.TimeslotReservationRequestMessage"
+
+kafka:
+  service:
+    appointment:
+      appointment-creation-status-topic: appointment.creation.status
+    doctor:
+      timeslot-reserve-request-topic: doctor.timeslot.reserve.request
+      timeslot-release-request-topic: doctor.timeslot.release.request
