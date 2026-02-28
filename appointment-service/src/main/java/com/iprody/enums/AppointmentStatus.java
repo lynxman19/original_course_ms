@@ -6,5 +6,5 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum AppointmentStatus {
-    BOOKED, PROCESSING, CANCELLED
+    TIME_BOOKED, BOOKED, PROCESSING, CANCELLED
 }
