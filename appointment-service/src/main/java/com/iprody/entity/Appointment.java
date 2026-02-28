@@ -2,6 +2,8 @@ package com.iprody.entity;
 
 import com.iprody.enums.AppointmentStatus;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -35,5 +37,7 @@ public class Appointment {
     private Long doctorId;
     private String patientName;
     private ZonedDateTime appointmentTime;
+
+    @Enumerated(EnumType.STRING)
     private AppointmentStatus status;
 }

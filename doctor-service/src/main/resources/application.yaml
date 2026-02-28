@@ -16,3 +16,14 @@ spring:
   h2:
     console:
       enabled: true
+  rabbitmq:
+    username: admin
+    password: admin
+    addresses: amqp://localhost:5672
+
+rabbitmq:
+  service:
+    appointment:
+      exchange-response-name: reserve-time-response-exchange
+      queue-response-name: reserve-time-response-queue
+      queue-request-name: reserve-time-request-queue
