@@ -1,0 +1,20 @@
+server:
+  port: 8084
+
+spring:
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Маршрут для сервиса записи на приём
+            - id: appointment-service-route
+              uri: http://localhost:8080  # Адрес сервиса, куда будет перенаправляться запрос
+              predicates:
+                - Path=/api/v1/appointment/**  # Условие маршрутизации: все запросы с этим путём
+
+            # Маршрут для сервиса деталей записи
+            - id: appointment-details-route
+              uri: http://localhost:8084  # Адрес другого сервиса
+              predicates:
+                - Path=/api/v1/appointment-details/**  # Все запросы по этим путям будут перенаправляться
