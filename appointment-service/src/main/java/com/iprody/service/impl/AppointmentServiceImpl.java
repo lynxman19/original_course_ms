@@ -1,7 +1,5 @@
 package com.iprody.service.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.iprody.dto.message.AppointmentCreationStatus;
 import com.iprody.dto.message.AppointmentCreationStatusMessage;
 import com.iprody.dto.request.AppointmentRequest;
@@ -19,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -29,7 +28,7 @@ import java.util.UUID;
 public class AppointmentServiceImpl implements AppointmentService {
 
     private final AppointmentRepository repository;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper mapper;
     private final AsyncMessageService asyncMessageService;
 
     @Value("${kafka.service.appointment.appointment-creation-status-topic}")
@@ -60,27 +59,23 @@ public class AppointmentServiceImpl implements AppointmentService {
 
     private void createAndSaveAppointmentCreationStatusMessage(Appointment appointment,
                                                                AppointmentCreationStatus status) {
-        try {
-            var bookedMessage = AppointmentCreationStatusMessage.builder()
-                .appointmentId(appointment.getId())
-                .appointmentTime(appointment.getAppointmentTime())
-                .patientName(appointment.getPatientName())
-                .doctorId(appointment.getDoctorId())
-                .status(status)
-                .build();
+        var bookedMessage = AppointmentCreationStatusMessage.builder()
+            .appointmentId(appointment.getId())
+            .appointmentTime(appointment.getAppointmentTime())
+            .patientName(appointment.getPatientName())
+            .doctorId(appointment.getDoctorId())
+            .status(status)
+            .build();
 
-            AsyncMessage asyncMessage = AsyncMessage.builder()
-                .id(UUID.randomUUID().toString())
-                .topic(appointmentCreationStatusTopic)
-                .value(objectMapper.writeValueAsString(bookedMessage))
-                .type(AsyncMessageType.OUTBOX)
-                .status(AsyncMessageStatus.CREATED)
-                .build();
+        AsyncMessage asyncMessage = AsyncMessage.builder()
+            .id(UUID.randomUUID().toString())
+            .topic(appointmentCreationStatusTopic)
+            .value(mapper.writeValueAsString(bookedMessage))
+            .type(AsyncMessageType.OUTBOX)
+            .status(AsyncMessageStatus.CREATED)
+            .build();
 
-            asyncMessageService.saveMessage(asyncMessage);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
-        }
+        asyncMessageService.saveMessage(asyncMessage);
     }
 
     @Transactional
