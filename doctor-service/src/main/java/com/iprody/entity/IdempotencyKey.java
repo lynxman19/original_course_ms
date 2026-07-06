@@ -18,7 +18,7 @@ import lombok.ToString;
 import java.time.ZonedDateTime;
 
 @Entity
-@Table(name = "idempotency_keys")
+@Table(schema = "doctor_service", name = "idempotency_keys")
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(of = "key")

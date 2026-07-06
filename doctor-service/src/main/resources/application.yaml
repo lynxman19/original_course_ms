@@ -12,22 +12,44 @@ eureka:
 spring:
   application:
     name: doctor-service
+#  datasource:
+#    url: jdbc:h2:mem:doctorsdb
+#    driverClassName: org.h2.Driver
+#    username: sa
+#    password:
   datasource:
-    url: jdbc:h2:mem:doctorsdb
-    driverClassName: org.h2.Driver
-    username: sa
-    password:
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:postgresql://localhost:5432/mypg
+    driver-class-name: org.postgresql.Driver
+    username: lynxman19
+    password: mcEnzey1Pg
+    hikari:
+      connectionTestQuery: SELECT 1
+      minimumIdle: 0
+      idleTimeout: 0
+      maximumPoolSize: 20
+      maxLifetime: 40000
+      connectionTimeout: 2000
+      poolName: SpringBootHikariCP
+#  jpa:
+#    database-platform: org.hibernate.dialect.H2Dialect
+#    open-in-view: false
+#    hibernate:
+#      ddl-auto: validate
+#    show-sql: false
+#  h2:
+#    console:
+#      enabled: true
   jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
-    open-in-view: false
     hibernate:
-      ddl-auto: validate
+      ddl-auto: update
     show-sql: false
-  h2:
-    console:
-      enabled: true
+    properties:
+      hibernate:
+        #        default_schema: order_service
+        format_sql: true
   kafka:
-    bootstrap-servers: localhost:9093
+    bootstrap-servers: localhost:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer

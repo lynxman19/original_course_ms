@@ -1,5 +1,6 @@
 server:
   port: 8084
+#  port: ${random.int(8100,8110)}
 
 eureka:
   client:

@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 @Entity
-@Table(name = "insurance_confirmations")
+@Table(schema = "insurance_service", name = "insurance_confirmations")
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(of = "id")

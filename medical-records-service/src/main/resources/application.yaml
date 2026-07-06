@@ -17,7 +17,7 @@ spring:
       uri: mongodb://localhost:27017/
       database: medical-records-service-db
   kafka:
-    bootstrap-servers: localhost:9093
+    bootstrap-servers: localhost:9092
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer

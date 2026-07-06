@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "async_messages")
+@Table(schema = "appointment_service", name = "async_messages")
 @Getter
 @Setter
 @EqualsAndHashCode(of = {"id", "topic"}, callSuper = false)
